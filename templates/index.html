@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SandScope - Grain Size Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- CDNs for simplicity -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- ===== Welcome Page ===== -->
+        <div id="welcome-page" class="page">
+             <h1 class="main-title">SandScope</h1>
+            <p class="tagline">Automated Grain Size Analysis at Your Fingertips.</p>
+            <div class="button-container">
+                <button id="use-camera-btn" class="btn btn-primary">Use Camera</button>
+                <button id="upload-image-btn" class="btn btn-secondary">Upload Image</button>
+                <input type="file" id="file-input" accept="image/*" style="display:none;">
+            </div>
+        </div>
+        <!-- ===== Live Camera Page ===== -->
+        <div id="camera-page" class="page hidden">
+            <div class="camera-container"><video id="video-feed" autoplay playsinline></video><div id="guidance-overlay" class="guidance-text">Ensure good lighting and focus</div></div>
+            <div class="button-container"><button id="capture-btn" class="btn btn-primary">Capture</button><button id="back-to-welcome-from-camera" class="btn btn-secondary">Back</button></div>
+        </div>
+        <!-- ===== Confirmation Page ===== -->
+        <div id="confirmation-page" class="page hidden">
+            <h2>Confirm Image</h2><img id="confirmation-image" src="" alt="Captured or Uploaded Image"><div id="location-status" class="status-box">Fetching live location...</div>
+            <div class="button-container"><button id="calibrate-btn" class="btn btn-primary">Set Scale</button><button id="retake-btn" class="btn btn-secondary">Retake / Re-upload</button><button id="back-to-welcome-from-confirm" class="btn btn-secondary">Back to Start</button></div>
+        </div>
+        <!-- ===== Calibration Page ===== -->
+        <div id="calibration-page" class="page hidden">
+            <h2>Calibrate Scale & Set ID</h2><p>Enter a Sample ID, then click and drag on the image to draw a line along your scale reference.</p>
+            <div id="calibration-container"><img id="calibration-image" src="" alt="Image to calibrate"/><canvas id="calibration-canvas"></canvas></div>
+            <div class="calibration-input"><label for="sample-id">Sample ID:</label><input type="text" id="sample-id" placeholder="e.g., T1-S01"></div>
+            <div class="calibration-input"><label for="scale-length-mm">Length of drawn line (mm):</label><input type="number" id="scale-length-mm" value="50" step="0.1"></div>
+            <div class="button-container"><button id="analyze-btn" class="btn btn-primary">Analyze</button><button id="back-to-confirm-from-cal" class="btn btn-secondary">Back</button></div>
+        </div>
+        <!-- ===== Analysis/Loading Page ===== -->
+        <div id="analysis-page" class="page hidden">
+            <div class="loader"></div>
+            <p id="analysis-progress-text">Analyzing grains... this may take a moment.</p>
+        </div>
+        <!-- ===== Error Page ===== -->
+        <div id="error-page" class="page hidden"><h2>Analysis Failed</h2><p id="error-message"></p><div class="button-container"><button id="try-again-btn" class="btn btn-primary">Try Again</button></div></div>
+
+        <!-- ===== Upgraded Report Page ===== -->
+        <div id="report-page" class="page hidden">
+            <div class="report-controls">
+                <button id="start-new-btn" class="btn btn-secondary">Start New Analysis</button>
+                <button id="print-report-btn" class="btn btn-primary">Save Report as PDF</button>
+            </div>
+            <div id="report-document">
+                <div class="report-main-header">
+                    <h1>Sand Grain Analysis Report</h1>
+                    <h2>Sample ID: <span id="report-sample-id"></span></h2>
+                </div>
+                <div class="report-section full-width" id="summary-section">
+                    <h3>Summary Statistics</h3>
+                    <table id="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value (mm)</th>
+                                <th>Phi (φ)</th>
+                                <th>Wentworth Class</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="report-section full-width" id="wentworth-distribution-section">
+                    <h3>Wentworth Class Distribution</h3>
+                    <p>Overall Sample Classification: <strong id="overall-class"></strong></p>
+                    <table id="wentworth-table"></thead><tbody></tbody></table>
+                </div>
+                <div class="report-grid-new">
+                    <div class="report-section" id="distribution-section">
+                        <h3>Grain Size Distribution (mm)</h3>
+                        <canvas id="distribution-chart"></canvas>
+                    </div>
+                    <div class="report-section" id="location-section">
+                        <h3>Sample Location</h3>
+                        <div id="map"></div>
+                    </div>
+                </div>
+                <div class="report-section full-width" id="visualization-section">
+                    <h3>Processed Image with Detected Grains</h3>
+                    <img id="processed-image" src="" alt="Processed sand grains">
+                </div>
+                <div class="report-section full-width" id="download-section">
+                    <h3>Download Raw Data</h3>
+                    <div class="button-container">
+                        <a id="download-csv-btn" class="btn btn-secondary">Results (CSV)</a>
+                        <a id="download-geojson-btn" class="btn btn-secondary">Point (GeoJSON)</a>
+                        <a id="download-kml-btn" class="btn btn-secondary">Point (KML)</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
